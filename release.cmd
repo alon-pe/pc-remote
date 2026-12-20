@@ -7,6 +7,9 @@ if not exist mobile\android\key.properties (
   echo No release key yet. Run this once first:  powershell -ExecutionPolicy Bypass -File tools\make-release-key.ps1
   exit /b 1
 )
+rem Flutter's packages and the Android SDK in fixed folders (not in AppData, which some sandboxed apps replace).
+if not defined PUB_CACHE set PUB_CACHE=%USERPROFILE%\.pub-cache
+if not defined ANDROID_HOME if exist "%USERPROFILE%\dev\android-sdk" set ANDROID_HOME=%USERPROFILE%\dev\android-sdk
 set FLUTTER=flutter
 where flutter >nul 2>nul || set FLUTTER=%USERPROFILE%\dev\flutter\bin\flutter.bat
 

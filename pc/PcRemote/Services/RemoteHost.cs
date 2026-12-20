@@ -778,6 +778,7 @@ public sealed class RemoteHost
         await s.SendJsonAsync(new
         {
             t = "welcome",
+            ver = UpdateCheck.Current.ToString(3), // shown in the phone's Settings (1.7.13)
             name = Settings.PcName,
             id = Settings.DeviceId,
             screen = Settings.AllowScreenView && s.SupportsScreen,

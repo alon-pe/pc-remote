@@ -354,7 +354,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                if (PhoneUpdate.instance.available != null) const _UpdateCard(),
+                if (PhoneUpdate.instance.available != null) const UpdateCard(),
                 if (SharedItems.pending.value != null)
                   Card(
                     color: Theme.of(context).colorScheme.primaryContainer,
@@ -573,8 +573,8 @@ class _ActionBar extends StatelessWidget {
 }
 
 /// "Update available" at the top of the main page (update_check.dart).
-class _UpdateCard extends StatelessWidget {
-  const _UpdateCard();
+class UpdateCard extends StatelessWidget {
+  const UpdateCard({super.key});
 
   @override
   Widget build(BuildContext context) {

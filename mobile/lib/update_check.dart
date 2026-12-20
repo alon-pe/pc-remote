@@ -23,29 +23,60 @@ class PhoneUpdate extends ChangeNotifier {
   String? _sha;
   String current = '';
 
+  /// What the latest release has (from the last successful check).
+  String? latestPhone, latestPc;
+  bool checking = false;
+  DateTime? checkedAt;
+  String? checkError;
+
   /// 0..1 while downloading; null otherwise.
   double? progress;
   bool installing = false;
   String? error;
   DateTime? _lastCheck;
 
-  /// Checks at most every 12 hours (the app calls it on start and when it comes back to the front).
-  Future<void> check({bool force = false}) async {
-    if (!force && _lastCheck != null && DateTime.now().difference(_lastCheck!) < const Duration(hours: 12)) return;
+  /// This app's version (from Android).
+  Future<String> loadCurrent() async {
+    if (current.isEmpty) {
+      try {
+        current = ((await _app.invokeMapMethod<String, dynamic>('apk'))?['version'] as String?) ?? '';
+        notifyListeners();
+      } catch (_) {}
+    }
+    return current;
+  }
+
+  /// Checks at most every 12 hours (the app calls it on start and when it comes back to the front); [force]: now
+  /// (Settings' check button). True if a newer version was found.
+  Future<bool> check({bool force = false}) async {
+    if (checking) return available != null;
+    if (!force && _lastCheck != null && DateTime.now().difference(_lastCheck!) < const Duration(hours: 12)) return available != null;
     _lastCheck = DateTime.now();
+    checking = true;
+    checkError = null;
+    notifyListeners();
     try {
-      if (current.isEmpty) current = ((await _app.invokeMapMethod<String, dynamic>('apk'))?['version'] as String?) ?? '';
+      await loadCurrent();
       final json = jsonDecode(await _get(Uri.parse('${base}latest.json'))) as Map<String, dynamic>;
       final phone = json['phone'] as Map<String, dynamic>;
       final v = phone['version'] as String;
+      latestPhone = v;
+      latestPc = (json['pc'] as Map<String, dynamic>)['version'] as String?;
+      checkedAt = DateTime.now();
       if (isNewer(v, current)) {
         available = v;
         _sha = (phone['sha256'] as String).toLowerCase();
-        notifyListeners();
+      } else {
+        available = null;
       }
-    } catch (_) {
+    } catch (e) {
       // No internet, or no release yet: try again later.
+      checkError = "Couldn't reach GitHub. Check the internet connection and try again.";
+    } finally {
+      checking = false;
+      notifyListeners();
     }
+    return available != null;
   }
 
   static Future<String> _get(Uri u) async {
