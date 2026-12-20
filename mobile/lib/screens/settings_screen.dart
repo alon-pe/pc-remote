@@ -67,12 +67,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// Versions: this phone's app, each saved PC's app (as reported when it last connected), the latest release,
-  /// and a button that checks GitHub now.
+  /// Versions: this phone's app and the latest release (phone and PC), and a button that checks GitHub now.
   Widget _versions(BuildContext context, ColorScheme scheme) {
     final u = PhoneUpdate.instance;
-    final known = Store.instance.pcVersions;
-    final pcs = Store.instance.savedPcs;
     final small = TextStyle(fontSize: 12, color: scheme.outline);
     Widget row(String label, String value, {String? note}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 4),
@@ -101,9 +98,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             row('This phone', u.current.isEmpty ? '…' : u.current),
-            if (pcs.isEmpty) row('PC app', '–', note: 'connect to a PC to see it'),
-            for (final pc in pcs)
-              row(pc.name, known[pc.id] ?? '–', note: known[pc.id] == null ? 'shows after it connects (PC 1.7.13 or later)' : null),
             if (u.latestPhone != null) ...[
               const Divider(height: 18),
               row('Latest release', 'phone ${u.latestPhone}', note: u.latestPc == null ? null : 'PC ${u.latestPc}'),

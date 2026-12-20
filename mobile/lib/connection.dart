@@ -329,7 +329,6 @@ class PcConnection extends ChangeNotifier {
   }
 
   void _applyWelcome(Map<String, dynamic> r) {
-    if (r['ver'] is String && !pc.isPeerPhone) Store.instance.setPcVersion(pc.id, r['ver'] as String); // PC 1.7.13+
     unlockStatus = UnlockStatus.parse(r['unlock']);
     locked = r['locked'] == true;
     lockInput = r['lockInput'] == true;

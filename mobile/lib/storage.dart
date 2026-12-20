@@ -116,22 +116,6 @@ class Store extends ChangeNotifier {
 
   /// Ask for H.264 video over Wi-Fi (smoother, sharper) instead of JPEG pictures, when the phone can show it.
   /// The app's look: 'system' (follow the phone), 'light' or 'dark' (the look so far, the default).
-  /// The PC app version each PC reported when it last connected (PC 1.7.13 and later), by PC id.
-  Map<String, String> get pcVersions {
-    try {
-      return (jsonDecode(_prefs.getString('pcVersions') ?? '{}') as Map).map((k, v) => MapEntry(k as String, v as String));
-    } catch (_) {
-      return {};
-    }
-  }
-
-  void setPcVersion(String id, String v) {
-    final m = pcVersions;
-    if (m[id] == v) return;
-    m[id] = v;
-    _set(() => _prefs.setString('pcVersions', jsonEncode(m)));
-  }
-
   String get themeMode => _prefs.getString('themeMode') ?? 'dark';
   set themeMode(String v) => _set(() => _prefs.setString('themeMode', v));
 

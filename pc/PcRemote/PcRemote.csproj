@@ -14,7 +14,7 @@
     <ApplicationIcon>Assets\PcRemote.ico</ApplicationIcon>
     <AssemblyName>PcRemote</AssemblyName>
     <RootNamespace>PcRemote</RootNamespace>
-    <Version>1.7.13</Version>
+    <Version>1.7.14</Version>
     <!-- DPI awareness is intentionally set in app.manifest (this is a WPF app; WinForms is only used for the tray icon). -->
     <NoWarn>$(NoWarn);WFAC010</NoWarn>
   </PropertyGroup>
