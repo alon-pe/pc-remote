@@ -104,3 +104,12 @@ Optional, off by default. Under **Unlock with phone**, tick **Allow controlling 
 * Scanning the connect QR code grants access, the same as knowing the password. Click **Make a new code** to stop old codes from working.
 * Every connection (Wi‑Fi and Bluetooth) is encrypted: a fresh P‑256 key exchange per connection, then AES‑256‑GCM. The PC proves its identity with a long-term key; the phone pins it (from the QR code, or on first connect) and warns if it ever changes. See `docs/PROTOCOL.md`.
 * Windows blocks injected input into elevated (admin) windows and the lock screen / UAC prompts unless PC Remote itself runs as administrator.
+
+## Updates and releases
+
+* **The PC app** checks the latest GitHub release a minute after it starts and then once a day. When there's a newer version, an **Update to x.y.z** button appears at the top; it downloads the installer, checks it, and restarts PC Remote on the new version (settings and trusted phones stay). The tray menu also has **Check for updates**.
+* **The phone app** checks when it opens and shows **PC Remote x.y.z is available** at the top of the main page. **Update** downloads the new app and opens Android's own "update this app?" screen.
+* Every release includes `latest.json`, signed with the release key. The PC app checks that signature and the installer's checksum, so a changed file is refused. On the phone, Android itself refuses an update that isn't signed with the same key as the installed app.
+
+**Making a release** (maintainers): run `tools\make-release-key.ps1` once (it asks for a password and creates the signing key outside the project; back it up, because without it phones can't update). Then for each release: raise the versions in `pc/PcRemote/PcRemote.csproj` and `mobile/pubspec.yaml`, run `release.cmd`, and attach the four files from `dist\release-<version>` to a new GitHub release, keeping their names.
+

@@ -14,3 +14,12 @@ pc/PcRemote/Unlock/PcRemoteCredProv.dll
 .idea/
 Thumbs.db
 .DS_Store
+
+# Release signing: the key and its password file stay on your PC (tools/make-release-key.ps1 makes them)
+key.properties
+*.jks
+*.keystore
+pc/PcRemote/Update/update-key.cer
+
+# Gradle reports
+mobile/android/build/

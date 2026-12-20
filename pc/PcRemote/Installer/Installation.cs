@@ -87,6 +87,15 @@ public static class Installation
         Process.Start(new ProcessStartInfo("cmd.exe", $"/c {cmd}") { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });
         Log.Write("Uninstalled");
     }
+    /// <summary>Update in place: the same steps as Install, keeping the current choices (desktop shortcut,
+    /// start with Windows; with administrator mode on, its sign-in task starts PC Remote instead of the Run entry).</summary>
+    public static void Update(IProgress<string>? progress = null)
+    {
+        bool desktop = File.Exists(DesktopLink);
+        bool autostart;
+        using (var run = Registry.CurrentUser.OpenSubKey(RunKey)) autostart = run?.GetValue("PcRemote") != null;
+        Install(desktop, autostart, progress);
+    }
 
     private static void CreateShortcut(string link, string target, string args)
     {

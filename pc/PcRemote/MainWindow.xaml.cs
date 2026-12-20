@@ -253,6 +253,8 @@ public partial class MainWindow : Window
         Loaded += (_, _) => BuildViewerUi();
         SetUpConnectCode();
         SetUpPhoneView();
+        Services.UpdateCheck.Changed += () => Dispatcher.BeginInvoke(ShowUpdate);
+        Services.UpdateCheck.Start();
 
         var menu = new WinForms.ContextMenuStrip();
         menu.Items.Add("Open PC Remote", null, (_, _) => ShowFromTray());
@@ -262,6 +264,7 @@ public partial class MainWindow : Window
         menu.Items.Add(moveMenu);
         menu.Opening += (_, _) => moveMenu.Enabled = A.Host.Extra.Active.Count > 0;
         menu.Items.Add(new WinForms.ToolStripSeparator());
+        if (Services.UpdateCheck.Enabled) menu.Items.Add("Check for updates", null, async (_, _) => await CheckForUpdatesNowAsync());
         menu.Items.Add("Exit", null, async (_, _) => { _tray!.Visible = false; await A.ExitAppAsync(); });
         _tray = new WinForms.NotifyIcon
         {
@@ -314,6 +317,64 @@ public partial class MainWindow : Window
         var h = WindowMover.Foreground();
         if (A.Host.Extra.IsPhoneScreen(WindowMover.MonitorDeviceOf(h))) WindowMover.SendBack(h);
         else WindowMover.MoveTo(h, phone);
+    }
+
+    // ------------------------------------------------------------ updates
+
+    private bool _updating;
+
+    private void ShowUpdate()
+    {
+        var r = Services.UpdateCheck.Available;
+        if (r == null || _updating) return;
+        UpdateButton.Content = $"Update to {r.Version}";
+        UpdateButton.ToolTip = $"PC Remote {r.Version} is out (this is {Services.UpdateCheck.Current.ToString(3)}). Phones get app {r.PhoneVersion}.";
+        UpdateButton.Visibility = Visibility.Visible;
+        _tray?.ShowBalloonTip(5000, "PC Remote", $"Version {r.Version} is available. Open PC Remote and click Update.", WinForms.ToolTipIcon.Info);
+    }
+
+    private async Task CheckForUpdatesNowAsync()
+    {
+        try
+        {
+            var r = await Services.UpdateCheck.CheckAsync();
+            if (r == null)
+                MessageBox.Show($"PC Remote is up to date ({Services.UpdateCheck.Current.ToString(3)}).", "PC Remote");
+            else { ShowFromTray(); ShowUpdate(); }
+        }
+        catch (Exception ex) { MessageBox.Show($"Couldn't check for updates: {ex.Message}", "PC Remote"); }
+    }
+
+    private async void Update_Click(object sender, RoutedEventArgs e)
+    {
+        var r = Services.UpdateCheck.Available;
+        if (r == null || _updating) return;
+        if (!Services.UpdateCheck.CanInstall)
+        {
+            // A portable copy (not the installed one): get the new file from the releases page.
+            Process.Start(new ProcessStartInfo(Services.UpdateCheck.ReleasesPage) { UseShellExecute = true });
+            return;
+        }
+        if (MessageBox.Show(this, $"Update PC Remote to {r.Version}?\n\nIt downloads the new version, closes PC Remote (connected phones " +
+                "disconnect for a moment) and starts the new one. Your settings and trusted phones stay.", "Update PC Remote",
+                MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
+        _updating = true;
+        UpdateButton.IsEnabled = false;
+        try
+        {
+            var path = await Services.UpdateCheck.DownloadAsync(r, new Progress<int>(p => UpdateButton.Content = p >= 0 ? $"Downloading {p}%" : "Downloading…"));
+            UpdateButton.Content = "Installing…";
+            Services.UpdateCheck.StartInstall(path);
+            if (_tray != null) _tray.Visible = false;
+            await A.ExitAppAsync();
+        }
+        catch (Exception ex)
+        {
+            _updating = false;
+            UpdateButton.IsEnabled = true;
+            UpdateButton.Content = $"Update to {r.Version}";
+            MessageBox.Show(this, $"The update didn't work: {ex.Message}", "PC Remote");
+        }
     }
 
     private void FillMoveMenu(WinForms.ToolStripMenuItem menu)

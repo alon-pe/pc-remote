@@ -104,6 +104,17 @@ public partial class App : Application
                     await Viewer.ScreensUiTest.RunAsync(e.Args.Length > 1 ? e.Args[1] : ".");
                     Shutdown();
                     return;
+                case "--update":
+                    Shutdown(Services.UpdateCheck.RunUpdateStep(e.Args));
+                    return;
+                case "--update-test":
+                    // Test copies only (PCREMOTE_TEST_DATA); otherwise it just exits.
+                    if (!AppSettings.IsTestData) { Shutdown(2); return; }
+                    Settings = AppSettings.Load();
+                    var uargs = e.Args;
+                    Task.Run(() => Services.UpdateCheck.SelfTest(uargs.Length > 1 ? uargs[1] : "update-test.txt")).Wait(TimeSpan.FromMinutes(5));
+                    Shutdown();
+                    return;
                 case "--pointer-test":
                     Services.PointerTest.Run(e.Args.Length > 1 ? e.Args[1] : ".");
                     Shutdown();

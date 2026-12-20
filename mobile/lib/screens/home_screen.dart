@@ -9,6 +9,7 @@ import '../links.dart';
 import '../models.dart';
 import '../remote_link.dart';
 import '../storage.dart';
+import '../update_check.dart';
 import '../widgets/shared_text.dart';
 import 'connect_flow.dart';
 import 'enter_code_screen.dart';
@@ -53,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     });
     _startInvites();
     _offerCopiedLink();
+    PhoneUpdate.instance.check();
   }
 
   @override
@@ -68,6 +70,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       _startInvites();
       _offerCopiedLink();
+      PhoneUpdate.instance.check();
     } else if (state == AppLifecycleState.paused) {
       _inviteTimer?.cancel();
       _inviteTimer = null;
@@ -328,7 +331,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _BarItem(Icons.more_horiz, 'More', _more),
       ]),
       body: ListenableBuilder(
-        listenable: Listenable.merge([_discovery, Store.instance, SharedItems.pending]),
+        listenable: Listenable.merge([_discovery, Store.instance, SharedItems.pending, PhoneUpdate.instance]),
         builder: (context, _) {
           final saved = Store.instance.savedPcs;
           final savedIds = saved.map((e) => e.id).toSet();
@@ -351,6 +354,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
+                if (PhoneUpdate.instance.available != null) const _UpdateCard(),
                 if (SharedItems.pending.value != null)
                   Card(
                     color: Theme.of(context).colorScheme.primaryContainer,
@@ -563,6 +567,43 @@ class _ActionBar extends StatelessWidget {
               ),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+/// "Update available" at the top of the main page (update_check.dart).
+class _UpdateCard extends StatelessWidget {
+  const _UpdateCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final u = PhoneUpdate.instance;
+    final busy = u.progress != null || u.installing;
+    return Card(
+      color: Theme.of(context).colorScheme.primaryContainer,
+      margin: const EdgeInsets.only(top: 8),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Icon(Icons.system_update_outlined),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text('PC Remote ${u.available} is available${u.current.isEmpty ? '' : ' (you have ${u.current})'}',
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+            ),
+            FilledButton(onPressed: busy ? null : u.install, child: Text(busy ? 'Updating…' : 'Update')),
+          ]),
+          if (u.progress != null) ...[
+            const SizedBox(height: 10),
+            LinearProgressIndicator(value: u.progress),
+          ],
+          if (u.error != null) ...[
+            const SizedBox(height: 8),
+            Text(u.error!, style: const TextStyle(fontSize: 13)),
+          ],
+        ]),
       ),
     );
   }

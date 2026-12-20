@@ -1,7 +1,7 @@
 name: pc_remote
 description: Control your Windows PC from your phone - touchpad, keyboard and screen view over Wi-Fi or Bluetooth.
 publish_to: 'none'
-version: 1.6.8+57
+version: 1.6.9+58
 
 environment:
   sdk: '>=3.4.0 <4.0.0'

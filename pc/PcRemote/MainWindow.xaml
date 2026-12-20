@@ -40,6 +40,9 @@
                     <RadioButton x:Name="UnlockTab" Style="{StaticResource NavTab}" Content="Unlock with phone" Tag="UnlockPage" Checked="Tab_Checked"/>
                     <RadioButton x:Name="SettingsTab" Style="{StaticResource NavTab}" Content="Settings" Tag="SettingsPage" Checked="Tab_Checked"/>
                 </StackPanel>
+                <!-- Shown when a newer version is on the releases page (Services/UpdateCheck.cs). -->
+                <Button x:Name="UpdateButton" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+                        Style="{StaticResource Primary}" Visibility="Collapsed" Click="Update_Click"/>
                 <Button Grid.Column="3" VerticalAlignment="Center" Click="RefreshNetwork_Click"
                         ToolTip="Check which network this PC is on now (after switching Wi-Fi, a hotspot or a cable) and update all codes. Also happens automatically.">
                     <StackPanel Orientation="Horizontal">
