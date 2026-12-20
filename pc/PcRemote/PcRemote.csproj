@@ -1,0 +1,70 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Windows 10 2004+ target gives us the WinRT Bluetooth LE peripheral APIs. -->
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\PcRemote.ico</ApplicationIcon>
+    <AssemblyName>PcRemote</AssemblyName>
+    <RootNamespace>PcRemote</RootNamespace>
+    <Version>1.7.11</Version>
+    <!-- DPI awareness is intentionally set in app.manifest (this is a WPF app; WinForms is only used for the tray icon). -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms is only used for the tray icon and monitor list; keep its namespaces out of the global usings
+         so they don't clash with WPF types (Application, MessageBox, Point, ...). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Concentus" Version="2.2.2" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="System.IO.Pipes.AccessControl" Version="5.0.0" />
+    <PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />
+    <PackageReference Include="Vortice.MediaFoundation" Version="3.8.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- App icon: window title bar (WPF resource), tray and install-page favicon (embedded). -->
+    <Resource Include="Assets\PcRemote.ico" />
+    <EmbeddedResource Include="Assets\PcRemote.ico" LogicalName="PcRemote.ico" />
+    <None Remove="Assets\PcRemote-256.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lock-screen tile for fingerprint unlock, built by pc\PcRemote.CredentialProvider\build.cmd. -->
+    <EmbeddedResource Include="Unlock\PcRemoteCredProv.dll" LogicalName="PcRemoteCredProv.dll" Condition="Exists('Unlock\PcRemoteCredProv.dll')" />
+    <None Remove="Unlock\PcRemoteCredProv.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Put the built Android APK at mobile\PcRemote.apk before building: it gets embedded in PcRemote.exe
+         so phones can install it from the "Get the app" QR code. -->
+    <EmbeddedResource Include="mobile\PcRemote.apk" LogicalName="PcRemote.apk" Condition="Exists('mobile\PcRemote.apk')" />
+  </ItemGroup>
+
+  <!-- Release publish = one self-contained PcRemote.exe (no .NET install needed). See publish.cmd. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+</Project>

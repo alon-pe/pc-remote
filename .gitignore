@@ -1,0 +1,16 @@
+# Build outputs (rebuild with publish.cmd)
+dist/
+**/bin/
+**/obj/
+
+# Generated during the PC build: the Android APK and lock-screen DLL copied in to be embedded
+pc/PcRemote/mobile/
+pc/PcRemote/Unlock/PcRemoteCredProv.dll
+
+# Editors / OS
+.vs/
+.vscode/
+*.user
+.idea/
+Thumbs.db
+.DS_Store

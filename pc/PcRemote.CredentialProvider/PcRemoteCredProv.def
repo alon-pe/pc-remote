@@ -1,0 +1,4 @@
+LIBRARY PcRemoteCredProv
+EXPORTS
+    DllCanUnloadNow PRIVATE
+    DllGetClassObject PRIVATE

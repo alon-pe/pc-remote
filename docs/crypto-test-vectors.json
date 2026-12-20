@@ -1,0 +1,48 @@
+{
+  "note": "Test-only keys. Spec: docs/PROTOCOL.md \"Encryption (protocol v2)\".",
+  "phoneEphPrivHex": "1111111111111111111111111111111111111111111111111111111111111111",
+  "pcEphPrivHex": "2222222222222222222222222222222222222222222222222222222222222222",
+  "identityPrivHex": "3333333333333333333333333333333333333333333333333333333333333333",
+  "phoneEpkB64": "BAIX5hfwtkQ5KCePlpmeaaI6TywVK99tbN9m5bgCgtTtGUp968uXcS0t2jyoWqh2Wlb0X8dYWZZS8ol8ZTBuV5Q=",
+  "pcEpkB64": "BNZak5d8qj0bCBhS/1ennkZfFmBXcwS66tUF3TpIWJzzUBheiVNy32Ih6joTdVfkc/3bZ1XwW9UHw8Uz/OnJEoU=",
+  "identitySpkiB64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEUadYCDOJjqGxg8vXNQpAmQeMbvHB4Y6XDNdoMDXyXn0BEFInErC1p8/wgWhUhphKlOaDHtrEbnNg+p2DSnqBoQ==",
+  "fingerprintHex": "93ee3e6de5002858588900a83873c44e293e61a5aab0f14c9363a03311963c49",
+  "handshakeMessage": "pcremote-hs|BAIX5hfwtkQ5KCePlpmeaaI6TywVK99tbN9m5bgCgtTtGUp968uXcS0t2jyoWqh2Wlb0X8dYWZZS8ol8ZTBuV5Q=|BNZak5d8qj0bCBhS/1ennkZfFmBXcwS66tUF3TpIWJzzUBheiVNy32Ih6joTdVfkc/3bZ1XwW9UHw8Uz/OnJEoU=",
+  "handshakeSigB64": "MEQCIAJZaA5L8IUgBt9sN3L4xJ8/E4Gw7PrvUGbTu6zTgFlCAiBcwpeXIwUNPUx4mXgJ9z7amZZZf+yePqbbcF9hXJS+oA==",
+  "sharedSecretHex": "ccfc261f58193c98ca4ad4a53bbac6f0ee29bc4d48438090446908622ca79af6",
+  "hkdfSaltHex": "2e0d7fe0175f5b4a799673df1034dab7025db9ae8ee56b89af1c72ed3ff05abc",
+  "keyUpHex": "0fd0d17087b89dca083c6e31756d3218af62244b8e5a4e82033fd6713c3bfe5b",
+  "keyDownHex": "7564171d6acd2fad5402c09b208559f86ab7a53569745c6a1fdaf5a4c529e10e",
+  "samples": [
+    {
+      "name": "phone->PC JSON, stream 0, counter 0",
+      "dir": 1,
+      "stream": 0,
+      "counter": 0,
+      "key": "up",
+      "plaintext": "{\"t\":\"auth\",\"dev\":\"Pixel\"}",
+      "sealedB64": "AAAAAAAAAACNnxgkwl8vTUv7twgX680c+1sNlQGp3Kgc/w0TXlmTl61aF/FM9Fya2Hc=",
+      "wifiMessageHex": "450000000000000000008d9f1824c25f2f4d4bfbb70817ebcd1cfb5b0d9501a9dca81cff0d135e599397ad5a17f14cf45c9ad877"
+    },
+    {
+      "name": "PC->phone JSON, stream 0, counter 1",
+      "dir": 2,
+      "stream": 0,
+      "counter": 1,
+      "key": "down",
+      "plaintext": "{\"t\":\"welcome\",\"name\":\"PC\"}",
+      "sealedB64": "AAAAAAAAAAEK+7TtzKguzfBl93vwM/gF6NbyhDP7gdil8JsOgVKe/QC2XYCg/uH+Gmrs",
+      "wifiMessageHex": "450000000000000000010afbb4edcca82ecdf065f77bf033f805e8d6f28433fb81d8a5f09b0e81529efd00b65d80a0fee1fe1a6aec"
+    },
+    {
+      "name": "PC->phone frame, stream 1, counter 7",
+      "dir": 2,
+      "stream": 1,
+      "counter": 7,
+      "key": "down",
+      "plaintextHex": "ffd8ffe000104a464946",
+      "sealedB64": "AAAAAAAAAAd4Gala0VowUY6L3xhwsL5lVPntfEyoAE8EUw==",
+      "wifiMessageHex": "450100000000000000077819a95ad15a30518e8bdf1870b0be6554f9ed7c4ca8004f0453"
+    }
+  ]
+}

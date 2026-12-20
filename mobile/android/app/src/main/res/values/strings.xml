@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_service_label">PC Remote: control from a PC</string>
+    <string name="control_service_description">Lets a PC you trust tap, swipe and press Back, Home and Recent apps on this phone, only while you share this phone\'s screen with it from PC Remote. PC Remote doesn\'t read what\'s on the screen through this; the PC only sees the picture you share. Turn it off here any time.</string>
+</resources>

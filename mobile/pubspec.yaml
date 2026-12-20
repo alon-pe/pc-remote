@@ -1,0 +1,30 @@
+name: pc_remote
+description: Control your Windows PC from your phone - touchpad, keyboard and screen view over Wi-Fi or Bluetooth.
+publish_to: 'none'
+version: 1.6.8+57
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  web_socket_channel: ^3.0.1
+  flutter_blue_plus: ^1.36.8
+  mobile_scanner: ^7.5.0
+  crypto: ^3.0.6
+  shared_preferences: ^2.3.2
+  device_info_plus: ^13.3.0
+  wakelock_plus: ^1.8.0
+  pointycastle: ^4.0.0
+  cryptography: ^2.9.0
+  cryptography_flutter: ^2.3.4
+  qr: 3.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
