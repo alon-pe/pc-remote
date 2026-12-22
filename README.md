@@ -52,7 +52,7 @@ The first time it runs, Windows Firewall asks whether to allow PC Remote. Allow 
 * Finds PCs automatically on the same Wi-Fi and over Bluetooth. You can also connect with a 6-digit **code** shown on the PC, **Scan QR**, a pasted link, or the IP address.
 * **From anywhere:** with **Access from anywhere** on in the PC app, a phone that connected once can reach the PC from other networks (encrypted, and only phones the PC gave its link key to).
 * **View phone:** the PC sees a trusted phone's screen (Android asks first; entire screen or one app). With control turned on, the PC can tap, swipe and use Back / Home / Recent apps.
-* **Watch a phone:** one phone watches another phone's screen on the same Wi-Fi, with a one-time code (watching only).
+* **Watch a phone:** one phone watches another phone's screen with a one-time code (watching only), on the same Wi-Fi or over the internet. Over the internet the two phones connect directly (IPv6 or UDP hole punching); some mobile and work networks block that.
 * **Share the app:** a phone gives PC Remote to another phone, with a QR code on the same Wi-Fi or Android's share menu.
 * **Touchpad:** tap to click, tap then drag to drag, two fingers to scroll, two-finger tap for right click, three-finger tap for middle click. It also has Left and Right buttons.
 * **Keyboard:** typing on the phone's own keyboard goes straight to the PC. That works for any language, emoji and voice typing. It also has sticky Ctrl/Alt/Shift/Win keys and panels for arrows and navigation keys, shortcuts (copy, paste, Alt+Tab, Task Manager…), F1–F12 and media keys. A "write first, then send" mode helps with IME languages and long text.

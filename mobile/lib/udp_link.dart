@@ -43,7 +43,9 @@ class UdpPort {
 }
 
 class UdpLink {
-  UdpLink(this._port, this.remote, this.remotePort, this.connId) {
+  /// [role]: 0 = the side that knocked (a phone connecting to a PC), 1 = the side that answered (a PC, or a phone
+  /// watching another phone). Late punches are answered as this role.
+  UdpLink(this._port, this.remote, this.remotePort, this.connId, {this.role = 0}) {
     _port.onPacket = _onPacket;
     _port.onClosed = _shutdown;
     _timer = Timer.periodic(const Duration(milliseconds: 15), (_) => _tick());
@@ -58,6 +60,7 @@ class UdpLink {
   final InternetAddress remote;
   final int remotePort;
   final int connId;
+  final int role;
   late final Timer _timer;
   final _clock = Stopwatch()..start();
   double get _now => _clock.elapsedMicroseconds / 1e6;
@@ -193,7 +196,7 @@ class UdpLink {
       case punch:
         final ok = Uint8List.fromList(p)
           ..[1] = punchOk
-          ..[p.length - 1] = 0;
+          ..[p.length - 1] = role;
         _raw(ok);
       case close:
         _shutdown();
@@ -284,20 +287,21 @@ class UdpLink {
     return p;
   }
 
-  /// Phone side: sends PUNCH to each PC address every 100 ms until the PC answers (that address is the hole),
-  /// then returns a link on the same socket. Null after [timeout].
+  /// Sends PUNCH to each of the other side's addresses every 100 ms until a valid PUNCH / PUNCH_OK comes back
+  /// from it (that address is the hole), then returns a link on the same socket. Null after [timeout].
+  /// [role] 0: this phone knocked (connecting to a PC, or sharing with a watching phone); 1: it answered (watching).
   static Future<UdpLink?> punchThrough(UdpPort port, List<(InternetAddress, int)> pcAddrs, int connId, Uint8List tag,
-      {Duration timeout = const Duration(seconds: 15)}) async {
+      {Duration timeout = const Duration(seconds: 15), int role = 0}) async {
     final done = Completer<(InternetAddress, int)?>();
-    final packet = punchPacket(punch, connId, tag, 0);
+    final packet = punchPacket(punch, connId, tag, role);
     port.onPacket = (d) {
       final p = d.data;
-      if (done.isCompleted || p.length != 15 || p[0] != magic || (p[1] != punch && p[1] != punchOk) || p[14] != 1) return;
+      if (done.isCompleted || p.length != 15 || p[0] != magic || (p[1] != punch && p[1] != punchOk) || p[14] != 1 - role) return;
       if (ByteData.sublistView(p).getUint32(2) != connId) return;
       for (var i = 0; i < 8; i++) {
         if (p[6 + i] != tag[i]) return;
       }
-      port.send(punchPacket(punchOk, connId, tag, 0), d.address, d.port);
+      port.send(punchPacket(punchOk, connId, tag, role), d.address, d.port);
       done.complete((d.address, d.port));
     };
     void fire() {
@@ -312,7 +316,7 @@ class UdpLink {
     timer.cancel();
     port.onPacket = null;
     if (hole == null) return null;
-    return UdpLink(port, hole.$1, hole.$2, connId);
+    return UdpLink(port, hole.$1, hole.$2, connId, role: role);
   }
 
   // ------------------------------------------------------------ STUN

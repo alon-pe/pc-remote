@@ -572,16 +572,26 @@ class _ActionBar extends StatelessWidget {
   }
 }
 
-/// "Update available" at the top of the main page (update_check.dart).
+/// "Update available" at the top of the main page and in Settings (update_check.dart). While it downloads, the
+/// button shows a spinner and the percent, and the line under it the megabytes so far; then "Opening the installer".
 class UpdateCard extends StatelessWidget {
   const UpdateCard({super.key});
+
+  static String _mb(int bytes) => (bytes / (1024 * 1024)).toStringAsFixed(1);
 
   @override
   Widget build(BuildContext context) {
     final u = PhoneUpdate.instance;
-    final busy = u.progress != null || u.installing;
+    final scheme = Theme.of(context).colorScheme;
+    final busy = u.busy;
+    final percent = u.progress;
+    final String? status = u.downloading
+        ? (u.total != null ? 'Downloading ${_mb(u.received)} of ${_mb(u.total!)} MB…' : 'Downloading ${_mb(u.received)} MB…')
+        : u.installing
+            ? 'Opening the installer…'
+            : null;
     return Card(
-      color: Theme.of(context).colorScheme.primaryContainer,
+      color: scheme.primaryContainer,
       margin: const EdgeInsets.only(top: 8),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
@@ -593,13 +603,31 @@ class UpdateCard extends StatelessWidget {
               child: Text('PC Remote ${u.available} is available${u.current.isEmpty ? '' : ' (you have ${u.current})'}',
                   style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
-            FilledButton(onPressed: busy ? null : u.install, child: Text(busy ? 'Updating…' : 'Update')),
+            FilledButton(
+              onPressed: busy ? null : u.install,
+              // Keeps its colour while busy, so the spinner and percent are easy to see.
+              style: FilledButton.styleFrom(disabledBackgroundColor: scheme.primary, disabledForegroundColor: scheme.onPrimary),
+              child: busy
+                  ? Row(mainAxisSize: MainAxisSize.min, children: [
+                      SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2, value: percent, color: scheme.onPrimary,
+                            backgroundColor: percent == null ? null : scheme.onPrimary.withValues(alpha: 0.3)),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(u.installing ? 'Opening' : percent != null ? '${(percent * 100).floor()}%' : '${_mb(u.received)} MB'),
+                    ])
+                  : Text(u.error != null ? 'Try again' : 'Update'),
+            ),
           ]),
-          if (u.progress != null) ...[
+          if (busy) ...[
             const SizedBox(height: 10),
-            LinearProgressIndicator(value: u.progress),
+            LinearProgressIndicator(value: u.installing ? null : percent),
+            const SizedBox(height: 6),
+            Text(status!, style: const TextStyle(fontSize: 13)),
           ],
-          if (u.error != null) ...[
+          if (u.error != null && !busy) ...[
             const SizedBox(height: 8),
             Text(u.error!, style: const TextStyle(fontSize: 13)),
           ],

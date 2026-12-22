@@ -11,7 +11,7 @@ import '../storage.dart';
 import '../video.dart';
 
 /// Watch a phone: shows a code; the other phone types it (PC Remote › Enter a code), picks the entire screen or
-/// one app, and its screen shows here. Same Wi-Fi only for now. See [PeerHost].
+/// one app, and its screen shows here. On the same Wi-Fi or over the internet (Wi-Fi or mobile data). See [PeerHost].
 class WatchScreen extends StatefulWidget {
   const WatchScreen({super.key});
 
@@ -60,14 +60,13 @@ class _WatchScreenState extends State<WatchScreen> {
     } catch (e) {
       return _end("Couldn't start waiting for the other phone: $e");
     }
-    if (host.addresses.isEmpty) {
-      return _end('Connect this phone to Wi-Fi first. Watching another phone works on the same Wi-Fi for now.');
-    }
     final code = ConnectCode.newCode();
     _set(() {
       _code = code;
       _state = _Watch.waiting;
     });
+    // From another network the sharing phone knocks on the meeting point (as it does for a PC): answer it.
+    host.answerKnocks(stop: _stopCode.future);
     final who = await ConnectCode.hold(code, host.link, stop: _stopCode.future);
     if (!mounted || _state == _Watch.ended) return;
     if (who == null && _state == _Watch.waiting) {
@@ -145,7 +144,7 @@ class _WatchScreenState extends State<WatchScreen> {
                     style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w700, letterSpacing: 4,
                         fontFeatures: [FontFeature.tabularFigures()])),
                 const SizedBox(height: 20),
-                Text('It picks the entire screen or one app, and it shows here. Both phones need the same Wi-Fi. '
+                Text('Its screen shows here. Works on the same Wi-Fi or over the internet (Wi-Fi or mobile data). '
                     'The code works once, for 10 minutes.',
                     textAlign: TextAlign.center, style: TextStyle(color: scheme.outline)),
                 const SizedBox(height: 28),
@@ -214,7 +213,7 @@ class _WatchScreenState extends State<WatchScreen> {
                     icon: const Icon(Icons.close, color: Colors.white),
                     onPressed: () => Navigator.pop(context),
                   ),
-                  Text(_peer, style: const TextStyle(color: Colors.white)),
+                  Text(_host?.viaInternet == true ? '$_peer · internet' : _peer, style: const TextStyle(color: Colors.white)),
                 ]),
               ),
             ),

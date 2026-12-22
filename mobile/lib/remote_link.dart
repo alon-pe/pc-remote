@@ -29,6 +29,9 @@ class RemoteLink {
 
   Uint8List _derive(String info) => hkdf(key, const [], utf8.encode(info), 32);
 
+  /// The key that proves knowing the link key (auth proof, hole-punch tags).
+  Uint8List get authKey => _derive('pcremote-auth');
+
   /// Where a PC posts "come and connect" invites for one phone (only phones and PCs that know the key and the
   /// phone's id can find or read them).
   String inviteTopic(String phoneId) =>

@@ -229,10 +229,15 @@ The PC side is the PC Remote app, the `PcRemoteUnlock` Windows service (SYSTEM) 
 ## Watch a phone (phone to phone, phone app 1.6.0)
 
 The watching phone plays the PC's part for one connection, so the sharing phone uses its View phone steps unchanged
-(`mobile/lib/peer_watch.dart`). Same Wi-Fi only for now.
+(`mobile/lib/peer_watch.dart`). Same Wi-Fi, or over the internet since phone app 1.6.12.
 
-- The watching phone listens (WebSocket `/ws`, a free port) and holds a 6-digit code on the meeting point like the PC
-  does (`codeknock` → `codeoffer`). The sealed link is `pcremote://connect?n&id=ph-<phoneId>&fp&tk&via=wifi&h&p&share=1&peer=phone`.
+- The watching phone listens (WebSocket `/ws`, a free port, IPv4 and IPv6) and holds a 6-digit code on the meeting point like the PC
+  does (`codeknock` → `codeoffer`). The sealed link is `pcremote://connect?n&id=ph-<phoneId>&fp&tk&via=wifi&h&p&rk&share=1&peer=phone`
+  (`h`/`p` only when it has a Wi-Fi address).
+- Over the internet (1.6.12): `rk` is a link key made for this session. The sharing phone knocks with it exactly as it does
+  for a PC ("Internet access"); the watching phone answers with `addrs` (its public IPv6 addresses, then its Wi-Fi ones)
+  and, for the knock's `udp`/`cid`, its own UDP socket (STUN) in `udp`, and punches as role 1. The sharing phone uses
+  whichever connects first. No router port is opened. It doesn't check the `rk` proof in `auth`; the one-time `tk` decides.
 - `fp`: a signing key made for this session; the sharing phone pins it. `tk`: a one-time token, required in `auth`
   (`challenge` says `pw: true`). A wrong token gets `{t:"denied", code:"busy", reason}`. One phone only.
 - Then the View phone messages: `pv`, `pvstate`, frames on the frame stream, `pvack`. `{t:"pv", on:false, reason}` from

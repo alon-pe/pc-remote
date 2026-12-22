@@ -117,7 +117,10 @@ Future<void> connectTo(BuildContext context, PcEntry pc, {bool bluetooth = false
     // No internet key: the PC has Access from anywhere off, so only its home-network address is known.
     final noInternet = unreachable && pc.remoteKey == null;
     messenger.showSnackBar(SnackBar(
-      content: Text(noInternet
+      content: Text(unreachable && pc.isPeerPhone
+          ? "Couldn't reach ${pc.name}. Over the internet the two phones connect directly, and some mobile or "
+              "work networks block that. Try again with one of the phones on Wi-Fi, or both on the same Wi-Fi."
+          : noInternet
           ? "Couldn't reach ${pc.name}. It isn't on this network, and it doesn't allow connecting from other "
               "networks: on ${pc.name}, turn on Access from anywhere in PC Remote, then scan its code once."
           : unreachable && onScan != null
@@ -154,7 +157,11 @@ Future<PcConnection> _open(PcEntry pc, bool bluetooth, ValueNotifier<String> sta
   }
 
   PcConnection.open(pc).then(win, onError: (Object e) {
-    if (!done.isCompleted && failed == 0) status.value = 'Not found at its saved address. Asking ${pc.name} where it is now…';
+    if (!done.isCompleted && failed == 0) {
+      status.value = pc.isPeerPhone
+          ? 'Not on this Wi-Fi. Connecting to ${pc.name} over the internet…'
+          : 'Not found at its saved address. Asking ${pc.name} where it is now…';
+    }
     fail(e);
   });
   offer.then((o) {
